@@ -791,7 +791,7 @@ function vStrecke() {
         const on = S.waitlist.includes(r.id);
         const n = r.base + (on ? 1 : 0);
         return `<div class="wl-item">
-          <div class="grow"><b><span class="line line-reg">${esc(r.line)}</span> ${esc(r.name)}</b>
+          <div class="grow"><b><span class="line ${/^(VAE|IC|IR)\b/.test(r.line) ? 'line-long' : 'line-reg'}">${esc(r.line)}</span> ${esc(r.name)}</b>
           <div class="meter wl-m"><span style="width:${Math.min(100, Math.round((n / r.goal) * 100))}%"></span></div>
           <small class="muted">${n} / ${r.goal} für Streckenstart</small></div>
           <button class="btn small ${on ? '' : 'ghost'}" data-act="waitlist" data-id="${r.id}">${on ? '✓ Vorgemerkt' : 'Vormerken'}</button>
