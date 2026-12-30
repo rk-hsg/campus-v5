@@ -44,7 +44,7 @@ const STEPS = [
     text: 'Unter «Strecke» findest du deine Gruppe und den nächsten Stammtisch. <b>Sag mit einem Tipp zu.</b>',
     done: () => !!$('#stammtisch .btn:not(.ghost)'), doneText: 'Schön, wir sehen uns an Gleis 3!' },
   { host: 'nina', route: 'profil', target: '#p-absicht', need: 'B4 · Ruhe und Kontrolle', title: 'Heute lieber Ruhe?',
-    text: 'Wähle «Nur mitfahren». Dann sieht dich niemand mit Namen, und niemand spricht dich an.' },
+    text: '<b>Wähle «Nur mitfahren».</b> Dann sieht dich niemand mit Namen, und niemand spricht dich an.' },
 ];
 const need = (n) => `<span class="tour-need">${esc(n)}</span>`;
 const pic = (id, wave) => `<img src="assets/hosts/${id}${wave ? '-winkt' : ''}.webp" alt="">`;

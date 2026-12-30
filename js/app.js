@@ -330,7 +330,7 @@ function peopleList(list, t) {
   return `<ul class="ppl">${vis.map((p) => {
     const bi = t ? t.s.findIndex((s) => s.id === p.boardId) : -1;
     const notYet = pos && bi > pos.idx + (pos.state === 'moving' ? 1 : 0) - 1 && bi > 0 && bi > pos.idx;
-    return `<li>${avatar(p)}<div class="grow"><b>${esc(p.name)}${p.me ? ' <span class="you">du</span>' : ''}${p.role === 'host' ? ' <span class="host">Host</span>' : ''}${p.demo ? ' ' + demoTag : ''}</b>${p.free ? '<span class="seat">Platz frei</span>' : ''}${p.joining && p.joining === meId() ? '<span class="seat in">Kommt zu dir</span>' : ''}<small>${esc(INTENTS[p.intent].label)} · ${esc(p.course || p.program || '')}${p.sem ? ` · ${p.sem}. Sem.` : ''}</small></div><small class="r ${notYet ? 'green' : ''}">${notYet ? `steigt ${esc(p.boardName)} ein` : esc(p.boardName || '')}${p.wagon ? `<br>Wagen ${p.wagon}` : ''}</small></li>`;
+    return `<li>${avatar(p)}<div class="grow"><b>${esc(p.name)}${p.me ? ' <span class="you">du</span>' : ''}${p.role === 'host' ? ' <span class="host">Host</span>' : ''}${p.demo ? ' ' + demoTag : ''}</b>${p.free ? '<span class="seat">Platz frei</span>' : ''}${p.joining && p.joining === meId() ? '<span class="seat in">Kommt zu dir</span>' : ''}<small><span class="it it-${p.intent}">${esc(INTENTS[p.intent].label)}</span> · ${esc(p.course || p.program || '')}${p.sem ? ` · ${p.sem}. Sem.` : ''}</small></div><small class="r ${notYet ? 'green' : ''}">${notYet ? `steigt ${esc(p.boardName)} ein` : esc(p.boardName || '')}${p.wagon ? `<br>Wagen ${p.wagon}` : ''}</small></li>`;
   }).join('')}${anon ? `<li>${avatar({ intent: 'ride' })}<div class="grow"><b>${anon} Mitglied${anon > 1 ? 'er' : ''}</b><small>Nur mitfahren · nicht sichtbar</small></div></li>` : ''}</ul>`;
 }
 
@@ -721,7 +721,7 @@ function vKarte() {
       <button class="glass tool" data-act="fit-home" title="Pilotstrecke Zürich – St. Gallen zeigen">🎯<small>Zürich–<br>St. Gallen</small></button>
       <button class="glass tool" data-act="fit-ch" title="Ganze Schweiz zeigen">🇨🇭<small>Ganze Schweiz</small></button>
     </div>
-    <div class="legend glass"><span><i class="lg lg-long"></i>Fernverkehr</span><span><i class="lg lg-reg"></i>Regional/S-Bahn</span><span><i class="lg lg-learn"></i>lernen</span><span><i class="lg lg-talk"></i>reden</span><span><i class="lg lg-ride"></i>mitfahren</span>${S.demo ? '<span class="demo-tag">Demo-Pendler an</span>' : ''}</div>
+    <div class="legend glass"><span><i class="lg lg-long"></i>Fernverkehr</span><span><i class="lg lg-reg"></i>S-Bahn</span><span><i class="lg lg-learn"></i>lernen</span><span><i class="lg lg-talk"></i>reden</span><span><i class="lg lg-ride"></i>mitfahren</span><span class="lg-demo"><b class="demo-tag${S.demo ? '' : ' off'}">Demo-Pendler ${S.demo ? 'an' : 'aus'}</b></span></div>
     </div>
     ${!me() ? '<a class="btn big map-cta" href="#/join">Jetzt beitreten</a>' : ''}
   </div>`;

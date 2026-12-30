@@ -323,6 +323,10 @@ body[data-route="karte"] #view > *, body[data-route="beamer"] #view > *, body[da
 .map-guest .map-cta { bottom: calc(28px + var(--safe-b)); }
 .map-guest .map-bot { bottom: calc(98px + var(--safe-b)); }
 .legend { justify-content: center; }
+@media (max-width: 430px) { .legend { font-size: 10.8px; gap: 4px 8px; padding: 7px 6px; } .legend span { gap: 4px; } .legend .lg { width: 10px; height: 10px; } }
+@media (max-width: 374px) { .legend { font-size: 10px; gap: 4px 6px; } }
+.legend .lg-demo { flex-basis: 100%; justify-content: center; } /* eigener, fester Platz: beim Umschalten springt nichts */
+.demo-tag.off { background: #efeeea; border-color: #dcdad2; color: #77756d; }
 body[data-route="karte"]:has(.map-guest) .leaflet-bottom.leaflet-right { bottom: var(--safe-b); }
 /* Ortsnamen der Pilotstrecke unter den Punkt, damit die Zugnummern sie nicht verdecken */
 body[data-route="karte"] .city-pilot span { left: 0; top: 13px; transform: translateX(-50%); text-shadow: 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff, 0 0 5px #fff; }
@@ -617,8 +621,11 @@ body[data-route="beamer"] .pc, body[data-route="cockpit"] .pc { width: 44px; hei
 body.touring header { position: static !important; }
 body.touring .you { display: none; }
 .w-learn { color: var(--learn); } .w-talk { color: var(--talk); }
-/* Schritt 1: die Absichten im Zug leuchten */
-body[data-step="0"] #aboard .chip-learn, body[data-step="0"] #aboard .chip-talk { background: var(--c); color: #fff; font-size: 14px; padding: 5px 13px; animation: tour-glow 1.6s ease-in-out infinite; }
-body[data-step="0"] #aboard .chip-learn { --c: var(--learn); } body[data-step="0"] #aboard .chip-talk { --c: var(--talk); }
-@keyframes tour-glow { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 28%, transparent), 0 0 16px color-mix(in srgb, var(--c) 65%, transparent); } }
-@media (prefers-reduced-motion: reduce) { body[data-step="0"] #aboard .chip { animation: none; } }
+/* Hervorhebungen: je Schritt leuchtet, worum es geht */
+body[data-step="0"] #aboard .it-learn, body[data-step="0"] #aboard .it-talk { display: inline-block; background: var(--c); color: #fff; font-weight: 700; padding: 1px 10px; margin: 3px 3px 2px 0; border-radius: 999px; }
+body[data-step="0"] #aboard .it-learn { --c: var(--learn); } body[data-step="0"] #aboard .it-talk { --c: var(--talk); }
+body[data-step="1"] #signals [data-act="seat-join"], body[data-step="3"] #stammtisch .btn.ghost:first-of-type, body[data-step="4"] #p-absicht .intent[data-v="ride"]:not(.on) { --c: #2fa866; }
+body[data-step="4"] #p-absicht .intent[data-v="ride"]:not(.on) { border-color: var(--g600); background: var(--g50, #f0f6f2); }
+body[data-step="0"] #aboard .it-learn, body[data-step="0"] #aboard .it-talk, body[data-step="1"] #signals [data-act="seat-join"], body[data-step="3"] #stammtisch .btn.ghost:first-of-type, body[data-step="4"] #p-absicht .intent[data-v="ride"]:not(.on) { animation: tour-glow 1.6s ease-in-out infinite; }
+@keyframes tour-glow { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 38%, transparent), 0 0 18px 2px color-mix(in srgb, var(--c) 70%, transparent); } }
+@media (prefers-reduced-motion: reduce) { body.touring .it, body.touring .btn, body.touring .intent { animation: none !important; } }
