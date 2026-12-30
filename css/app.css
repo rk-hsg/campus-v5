@@ -53,6 +53,7 @@ body[data-route="join"] #view, body[data-route="einsteigen"] #view { padding-bot
 .link.inline { padding: 0; display: inline; }
 .row { display: flex; gap: 8px; align-items: center; margin: 8px 0; } .row.wrap { flex-wrap: wrap; }
 .row2 { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
+.row2.even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .row2.even input { min-width: 0; }
 .grow { flex: 1; min-width: 0; }
 .pill-btn { background: rgba(255, 255, 255, .16); color: #fff; padding: 5px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 600; }
 
@@ -306,14 +307,27 @@ body[data-route="karte"] #view > *, body[data-route="beamer"] #view > *, body[da
 .stat b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; color: var(--g800); line-height: 1.1; }
 .stat small { font-size: 10.5px; color: var(--mute); font-weight: 600; }
 .status { padding: 8px 12px; font-size: 12.5px; font-weight: 600; display: flex; align-items: center; gap: 4px; }
-.map-tools { position: absolute; right: 10px; top: 90px; display: flex; flex-direction: column; gap: 7px; }
-.tool { width: 44px; height: 44px; font-size: 19px; display: grid; place-items: center; }
+.map-bot { position: absolute; left: 10px; right: 10px; bottom: calc(var(--nav-h) + 30px + var(--safe-b)); display: flex; flex-direction: column; gap: 8px; pointer-events: none !important; }
+.map-bot > *, .map-tools > * { pointer-events: auto; }
+.map-tools { display: flex; gap: 6px; pointer-events: none; }
+.tool { flex: 1 1 0; min-width: 0; min-height: 56px; padding: 5px 3px 6px; font-size: 17px; line-height: 1.15; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.tool small { font-size: 10px; line-height: 1.15; font-weight: 650; color: var(--ink2); text-align: center; }
+.tool.on small { color: #fff; }
 .tool.on { background: var(--g700); box-shadow: 0 6px 18px -6px rgba(15,92,50,.7); }
-.legend { position: absolute; left: 10px; bottom: calc(var(--nav-h) + 22px + var(--safe-b)); padding: 7px 11px; display: flex; flex-wrap: wrap; gap: 4px 11px; font-size: 11.5px; font-weight: 600; color: var(--ink2); max-width: calc(100% - 20px); }
+.legend { padding: 7px 11px; display: flex; flex-wrap: wrap; gap: 4px 11px; font-size: 11.5px; font-weight: 600; color: var(--ink2); }
 .legend span { display: flex; align-items: center; gap: 5px; }
 .lg { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
 .lg-long { background: #eb0000; } .lg-reg { background: #2d327d; } .lg-learn { background: var(--learn); } .lg-talk { background: var(--talk); } .lg-ride { background: #9a9a9a; }
 .map-cta { position: absolute; left: 50%; transform: translateX(-50%); bottom: 70px; width: min(360px, calc(100% - 40px)) !important; }
+/* Ohne Konto: kein Menü unten, dafür der Knopf. Quelle, Knopf und Legende stehen übereinander */
+.map-guest .map-cta { bottom: calc(28px + var(--safe-b)); }
+.map-guest .map-bot { bottom: calc(98px + var(--safe-b)); }
+.legend { justify-content: center; }
+body[data-route="karte"]:has(.map-guest) .leaflet-bottom.leaflet-right { bottom: var(--safe-b); }
+/* Ortsnamen der Pilotstrecke unter den Punkt, damit die Zugnummern sie nicht verdecken */
+body[data-route="karte"] .city-pilot span { left: 0; top: 13px; transform: translateX(-50%); text-shadow: 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff, 0 0 5px #fff; }
+body[data-route="karte"] .leaflet-city-pane { z-index: 610 !important; }
+@media (max-width: 374px) { body[data-route="karte"] .leaflet-control-attribution { font-size: 8.4px !important; } }
 body[data-route="karte"] .leaflet-control-zoom { margin-top: 90px !important; display: none; }
 .leaflet-control-attribution { font-size: 9.5px !important; background: rgba(255,255,255,.6) !important; }
 body[data-route="karte"] .leaflet-bottom.leaflet-right { bottom: calc(var(--nav-h) + 12px + var(--safe-b)); }
@@ -572,7 +586,11 @@ body[data-route="beamer"] .pc, body[data-route="cockpit"] .pc { width: 44px; hei
 @keyframes ht-in { from { transform: translateX(-112%); } }
 @keyframes ht-up { from { transform: translateY(110%); } }
 
-/* ---------- Führung ---------- */
+/* ---------- Profil: Host-Cockpit ---------- */
+.cp-card ul { margin: 10px 0 14px; padding-left: 18px; font-size: 14px; line-height: 1.45; } .cp-card li { margin: 5px 0; } .cp-card li::marker { color: var(--g600); }
+.cp-card .btn + p { margin: 10px 0 0; }
+
+/* ---------- Rundgang ---------- */
 #tour { position: relative; z-index: 3000; }
 .tour-hole { position: fixed; border-radius: 22px; box-shadow: 0 0 0 9999px rgba(6, 30, 17, .72), 0 0 0 3px #fff; pointer-events: none; transition: top .25s, height .25s, left .25s, width .25s; }
 .tour-card { position: fixed; left: 50%; bottom: calc(12px + var(--safe-b)); transform: translateX(-50%); width: min(calc(100% - 20px), 440px); background: #fff; border-radius: 22px; padding: 16px 16px 14px 124px; box-shadow: var(--sh-lg); min-height: 176px; }
@@ -597,3 +615,10 @@ body[data-route="beamer"] .pc, body[data-route="cockpit"] .pc { width: 44px; hei
 .hero { padding-top: 30px; padding-bottom: 18px; } .hero-logo { width: 84px; height: 84px; border-radius: 24px; margin-bottom: 12px; }
 .hero .slogan { font-size: 16.5px; margin-bottom: 10px; } .hero-stats { margin: 12px 0 14px; } .hero .btn.big { margin: 5px 0; } .hero .fine { padding-top: 12px; margin-bottom: 0; }
 body.touring header { position: static !important; }
+body.touring .you { display: none; }
+.w-learn { color: var(--learn); } .w-talk { color: var(--talk); }
+/* Schritt 1: die Absichten im Zug leuchten */
+body[data-step="0"] #aboard .chip-learn, body[data-step="0"] #aboard .chip-talk { background: var(--c); color: #fff; font-size: 14px; padding: 5px 13px; animation: tour-glow 1.6s ease-in-out infinite; }
+body[data-step="0"] #aboard .chip-learn { --c: var(--learn); } body[data-step="0"] #aboard .chip-talk { --c: var(--talk); }
+@keyframes tour-glow { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 28%, transparent), 0 0 16px color-mix(in srgb, var(--c) 65%, transparent); } }
+@media (prefers-reduced-motion: reduce) { body[data-step="0"] #aboard .chip { animation: none; } }

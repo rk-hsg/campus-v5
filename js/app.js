@@ -204,11 +204,10 @@ function recompute() {
   if (S.follow && mapCtl && S.route === 'cockpit') { const t = S.trains.get(S.follow); if (t && sbb.isActive(t, now) && Date.now() % 4000 < 1000) { const p = sbb.positionOf(t, now); mapCtl.map.panTo([p.lat, p.lon], { animate: true, duration: 1 }); } }
 }
 const pplOn = (k) => {
-  if (S.people.has(k)) return S.people.get(k);
-  // Zug noch nicht unterwegs → geplante Besetzung (wer hat sich schon angemeldet?)
-  const t = trainFor(k); if (!t) return [];
+  // Wer mitfährt oder unterwegs noch zusteigt. So ist der Zug auch dann nicht leer, wenn er schon vor Zürich HB losfuhr.
+  const t = trainFor(k); if (!t) return S.people.get(k) || [];
   if (sbb.trainEnd(t) < clock.now() - 30 * 60000) return [];
-  return [...realOnTrain(k), ...(S.demo ? demoPassengers(t) : [])];
+  return [...realOnTrain(k), ...(S.demo ? demoPassengers(t).filter((p) => { const o = sbb.positionOf(t, clock.now()); return o.state !== 'arrived' && !(o.idx >= p.x); }) : [])];
 };
 // Datenschutz: vor dem Einsteigen nur anonyme Absichts-Punkte + Anzahl (keine Initialen)
 function miniStack(list, withCount = true) {
@@ -358,9 +357,9 @@ function vJoin() {
       <p class="lead">Sieh, wer aus der HSG in deinem Zug sitzt – und ob die Person <b>reden</b>, <b>lernen</b> oder einfach <b>mitfahren</b> will.</p>
       <div class="hero-stats"><div><b>${n}</b><small>Mitglieder</small></div><div><b>${countActiveTrains()}</b><small>Züge mit HSG an Bord</small></div><div><b data-clock></b><small>${clock.isLive ? 'live' : 'Szenario'}</small></div></div>
       <button class="btn big" data-act="j-next">Jetzt einsteigen</button>
-      <button class="btn big line" data-act="tour">Führung mit den Hosts</button>
+      <button class="btn big line" data-act="tour">Rundgang mit den Hosts</button>
       <a class="link" href="#/karte">Live-Karte ansehen →</a>
-      <button class="htrain" data-act="tour" aria-label="Führung mit ${HOSTS.map((h) => h.name).join(', ')} starten" style="--el:-${Math.min(el, 9999)}ms">
+      <button class="htrain" data-act="tour" aria-label="Rundgang mit ${HOSTS.map((h) => h.name).join(', ')} starten" style="--el:-${Math.min(el, 9999)}ms">
         <span class="ht-body">${HOSTS.map((h, i) => `<span class="ht-win" style="--i:${i}"><img src="assets/hosts/${h.id}.webp" alt=""></span>`).join('')}<span class="ht-nose"></span></span><span class="ht-rail"></span>
       </button>
       <p class="fine">Demo-Version zur schriftlichen Gruppenarbeit: Die HSG-Verifizierung (@student.unisg.ch) ist übersprungen.</p>
@@ -430,7 +429,7 @@ async function loadDeps(station) {
   S.deps = { id: station.id, list: S.deps.id === station.id ? S.deps.list : [], loading: true, error: null };
   rerender();
   try {
-    const list = await sbb.departures(station.id, { limit: 24 });
+    const list = await sbb.departures(station.id, { limit: 90 });
     const now = clock.now();
     const upcoming = list.filter((t) => (stopOf(t, station.id).rd || 0) > now - 3 * 60000);
     S.deps.list = [
@@ -672,7 +671,7 @@ function demoMsgs(ch, t) {
 }
 function chatBox(ch, title, sub, theoryId, t = null) {
   ensureChat(ch);
-  const msgs = [...(S.chats[ch] || []), ...demoMsgs(ch, t)].sort((a, b) => a.ts - b.ts).filter((x) => !S.blocked.includes(x.uid) && !(TOUR && x.uid === 'demo-lea'));
+  const msgs = [...(S.chats[ch] || []), ...demoMsgs(ch, t)].sort((a, b) => a.ts - b.ts).filter((x) => !S.blocked.includes(x.uid));
   const inputId = `chat-in-${ch.replace(/[^a-z0-9]/gi, '').slice(0, 30)}`;
   return `<section class="card chat" id="chat-${esc(ch)}">
     <div class="card-h"><h3>${esc(title)}</h3></div>${sub ? `<p class="muted small">${esc(sub)}</p>` : ''}
@@ -682,7 +681,7 @@ function chatBox(ch, title, sub, theoryId, t = null) {
       if (hid) {
         return `<div class="msg moderated"><div><small>Moderation · ${esc(timeStr)}</small><p class="muted small">Beitrag ausgeblendet (Grund: ${esc(hid)})</p></div></div>`;
       }
-      return `<div class="msg ${x.uid === meId() ? 'mine' : ''}">${x.uid === meId() ? '' : `<span class="av sm" style="--c:${colorFor(x.name)}">${esc(initials(x.name))}</span>`}<div><small>${esc(x.name)}${x.host ? ' · Host' : ''} · ${esc(timeStr)}${x.demo ? ' ' + demoTag : ''}</small><p>${esc(x.text)}</p></div>${x.uid !== meId() && (!x.demo || TOUR) ? `<button class="flag" data-act="report" data-ch="${esc(ch)}" data-id="${esc(x.id)}" data-uid="${esc(x.uid)}" title="Melden / blockieren">⚑</button>` : ''}</div>`;
+      return `<div class="msg ${x.uid === meId() ? 'mine' : ''}">${x.uid === meId() ? '' : `<span class="av sm" style="--c:${colorFor(x.name)}">${esc(initials(x.name))}</span>`}<div><small>${esc(x.name)}${x.host ? ' · Host' : ''} · ${esc(timeStr)}${x.demo ? ' ' + demoTag : ''}</small><p>${esc(x.text)}</p></div>${x.uid !== meId() ? `<button class="flag" data-act="report" data-ch="${esc(ch)}" data-id="${esc(x.id)}" data-uid="${esc(x.uid)}" title="Melden / blockieren">⚑</button>` : ''}</div>`;
     }).join('') || '<p class="muted small empty">Noch keine Nachrichten. Sag Hoi! 👋</p>'}</div>
     <form class="chat-in" data-act="send" data-ch="${esc(ch)}"><input id="${inputId}" maxlength="500" placeholder="Nachricht an ${ch.startsWith('train') ? 'den Zug' : 'die Strecke'} …" autocomplete="off"><button class="send" aria-label="Senden">›</button></form>
     ${theoryId ? th(theoryId) : ''}${th('ai')}
@@ -706,7 +705,7 @@ function postChat(ch, text) {
 function countActiveTrains() { return [...S.people.values()].filter((l) => l.length).length; }
 function vKarte() {
   const ppl = [...S.people.values()].reduce((a, l) => a + l.length, 0);
-  return `<div class="map-ui">
+  return `<div class="map-ui${me() ? '' : ' map-guest'}">
     <div class="map-top">
       <div class="glass stat map-exp"><b>Vorschau</b><small>Ausbau ab Sept. 2027</small></div>
       <div class="glass stat"><b data-clock></b><small>${clock.isLive ? 'Live' : esc(clock.scenario.label)}</small></div>
@@ -714,14 +713,16 @@ function vKarte() {
       <div class="glass stat"><b>${ppl}</b><small>an Bord</small></div>
       <div id="map-status" class="glass status">${mapStatusHTML()}</div>
     </div>
+    <div class="map-bot">
     <div class="map-tools">
-      <button class="glass tool ${S.onlyPpl ? 'on' : ''}" data-act="only-ppl" title="Nur Züge mit Mitgliedern">👥</button>
-      <button class="glass tool ${S.demo ? 'on' : ''}" data-act="toggle-demo" title="Demo-Pendler ein/aus">🧪</button>
-      ${me()?.board ? '<button class="glass tool" data-act="show-mine" title="Mein Zug">📍</button>' : ''}
-      <button class="glass tool" data-act="fit-home" title="Pilotstrecke ZH–SG">🎯</button>
-      <button class="glass tool" data-act="fit-ch" title="Ganze Schweiz">🇨🇭</button>
+      <button class="glass tool ${S.onlyPpl ? 'on' : ''}" data-act="only-ppl" title="Nur Züge mit Mitgliedern zeigen" aria-pressed="${!!S.onlyPpl}">👥<small>Nur Mitglieder</small></button>
+      <button class="glass tool ${S.demo ? 'on' : ''}" data-act="toggle-demo" title="Erfundene Demo-Pendler ein- oder ausblenden" aria-pressed="${!!S.demo}">🧪<small>Demo-Pendler</small></button>
+      ${me()?.board ? '<button class="glass tool" data-act="show-mine" title="Zu meinem Zug springen">📍<small>Mein Zug</small></button>' : ''}
+      <button class="glass tool" data-act="fit-home" title="Pilotstrecke Zürich – St. Gallen zeigen">🎯<small>Zürich–<br>St. Gallen</small></button>
+      <button class="glass tool" data-act="fit-ch" title="Ganze Schweiz zeigen">🇨🇭<small>Ganze Schweiz</small></button>
     </div>
     <div class="legend glass"><span><i class="lg lg-long"></i>Fernverkehr</span><span><i class="lg lg-reg"></i>Regional/S-Bahn</span><span><i class="lg lg-learn"></i>lernen</span><span><i class="lg lg-talk"></i>reden</span><span><i class="lg lg-ride"></i>mitfahren</span>${S.demo ? '<span class="demo-tag">Demo-Pendler an</span>' : ''}</div>
+    </div>
     ${!me() ? '<a class="btn big map-cta" href="#/join">Jetzt beitreten</a>' : ''}
   </div>`;
 }
@@ -820,17 +821,23 @@ function vProfil() {
       <div class="kv"><span>Heimatbahnhof</span><b>${esc(m.home?.n || '–')}</b></div>
       <p class="muted small">MEINE TAGE</p>
       <div class="days">${['Mo', 'Di', 'Mi', 'Do', 'Fr'].map((x, i) => `<button class="day ${d.includes(i + 1) ? 'on' : ''}" data-act="day" data-v="${i + 1}">${x}</button>`).join('')}</div>
-      <div class="row2"><label class="fld"><span>Hin</span><input id="p-hin" type="time" value="${esc(m.times?.hin || '07:07')}"></label><label class="fld"><span>Zurück</span><input id="p-zur" type="time" value="${esc(m.times?.zur || '16:53')}"></label></div>
+      <div class="row2 even"><label class="fld"><span>Hin</span><input id="p-hin" type="time" value="${esc(m.times?.hin || '07:07')}"></label><label class="fld"><span>Zurück</span><input id="p-zur" type="time" value="${esc(m.times?.zur || '16:53')}"></label></div>
       <p class="muted small">MEINE ABSICHT IM ZUG</p>
       <div class="intents" id="p-absicht">${Object.entries(INTENTS).map(([k, v]) => `<button class="intent ${m.intent === k ? 'on' : ''}" data-act="p-intent" data-v="${k}"><span class="ic">${v.icon}</span><span><b>${v.label}</b><small>${v.desc}</small></span><i class="radio"></i></button>`).join('')}</div>
       <button class="btn" data-act="p-save">Speichern</button>${th('socialgraph')}
     </section>
     ${gamCard(m, false)}
+    <section class="card cp-card"><h3>🧭 Host-Cockpit</h3>
+      <p class="muted">Der Arbeitsplatz für Streckenhosts und Kernteam. Sie sehen hier auf einen Blick, wie es der Community geht und wer Unterstützung braucht.</p>
+      <ul><li><b>Begrüssen:</b> neue Mitglieder innert 24 Stunden</li><li><b>Meldungen prüfen:</b> gemeldete Nachrichten ansehen und entscheiden</li><li><b>Hosts ernennen:</b> aktive Mitglieder zu Hosts machen</li><li><b>Überblick:</b> Live-Karte, Kennzahlen und Aktivitäten</li></ul>
+      <a class="btn big ghost" href="#/cockpit">Host-Cockpit öffnen</a>
+      <p class="muted small">Im Mock-up für alle offen, damit man es ansehen kann. Im Pilot haben nur Hosts und Kernteam Zugang.</p>
+    </section>
     <section class="card"><h3>Einstellungen</h3>
       ${toggleRow('toggle-theory', S.theory, 'Theorie-Ebene «Warum so?»', 'Zeigt bei jeder Funktion das Kurskonzept dahinter')}
       ${toggleRow('toggle-demo', S.demo, 'Demo-Pendler anzeigen', 'Simulierte, klar markierte Personen auf echten Zügen')}
       ${toggleRow('toggle-gam', S.gam && m.gam !== false, 'Gamification', 'Streaks & Badges – jederzeit abschaltbar')}
-      <div class="row wrap"><button class="btn small ghost" data-act="tour">👋 Führung</button><a class="btn small ghost" href="#/theorie">🎓 Alle Konzepte</a><a class="btn small ghost" href="#/cockpit">🧭 Host-Cockpit</a><button class="btn small ghost" data-act="scenario">${clock.isLive ? '⏩ Szenario «Lea, Di 07:07»' : '⏹ Szenario beenden'}</button><button class="btn small ghost" data-act="invite">🌉 Einladen</button></div>
+      <div class="row wrap"><button class="btn small ghost" data-act="tour">👋 Rundgang</button><a class="btn small ghost" href="#/theorie">🎓 Alle Konzepte</a><button class="btn small ghost" data-act="scenario">${clock.isLive ? '⏩ Szenario «Lea, Di 07:07»' : '⏹ Szenario beenden'}</button><button class="btn small ghost" data-act="invite">🌉 Einladen</button></div>
     </section>
     <section class="card"><h3>Datenschutz</h3><p class="muted small">Gespeichert: Vorname, Initiale, Studiengang, Semester, Absicht, Heimatbahnhof, aktueller Zug & Wagen, deine Chatnachrichten. <b>Nicht</b> gespeichert: GPS-Position, Kontakte, Telefonnummer. Auf der Karte erscheinen fremde Züge nur als Anzahl – Namen erst, wenn du im selben Zug sitzt. Speicherort: ${S.store.mode === 'firebase' ? 'Firebase (EU-Rechenzentrum)' : 'nur dieses Gerät'}.</p>
       <button class="btn small danger" data-act="delete-me">Mein Konto & alle Daten löschen</button>${th('governance')}</section>
@@ -944,7 +951,7 @@ function vCockpit() {
         <div class="c-mod">
           <div class="c-sec-h"><small>GOVERNANCE · MELDUNGEN (${openReps.length} OFFEN)</small><span class="c-ai-tag" title="Erst ab Ausbau Stufe 2 geplant">KI ab Stufe 2</span></div>
           ${openReps.map((r) => `<div class="c-row">
-            <span class="grow"><b>${esc(r.reason)}</b>${r.author ? ` · ${esc(r.author)}` : ''}<small>${esc(r.chLabel || (r.ch?.startsWith('train') ? 'Zug-Chat' : 'Streckengruppe'))} · ${esc(fmtChatTime(r.ts))}${r.text ? ` · «${esc(r.text.slice(0, 48))}${r.text.length > 48 ? '…' : ''}»` : ''}</small></span>
+            <span class="grow"><b>${esc(r.reason)}</b>${r.author ? ` · ${esc(r.author)}` : ''}${r.demo ? ' ' + demoTag : ''}<small>${esc(r.chLabel || (r.ch?.startsWith('train') ? 'Zug-Chat' : 'Streckengruppe'))} · ${esc(fmtChatTime(r.ts))}${r.text ? ` · «${esc(r.text.slice(0, 48))}${r.text.length > 48 ? '…' : ''}»` : ''}</small></span>
             <button class="c-pill warn" data-act="c-review" data-id="${esc(r.id)}">Prüfen</button>
           </div>`).join('')}
           ${doneReps.slice(0, 2).map((r) => `<div class="c-row"><small class="c-ok">✓ ${esc(r.reason)} · ${esc(r.status)}</small></div>`).join('')}
@@ -1236,11 +1243,13 @@ async function onClick(e) {
         byName: me()?.name || 'Mitglied',
         status: 'open',
         ts: Date.now(),
+        demo: msgObj?.demo || undefined,
       });
-      const id = S.store.push('reports', rec);
+      // Demo-Nachrichten: Meldung bleibt auf diesem Gerät, nichts geht in die Datenbank
+      const id = rec.demo ? null : S.store.push('reports', rec);
       S.localReports = [{ id: id || `loc-${Date.now()}`, ...rec }, ...S.localReports].slice(0, 30);
       ls.set('cc_local_reports', S.localReports);
-      S.store.push('feed', { type: 'report', name: me()?.name || 'Mitglied', reason: el.dataset.r, uid: meId(), ts: Date.now() });
+      if (!rec.demo) S.store.push('feed', { type: 'report', name: me()?.name || 'Mitglied', reason: el.dataset.r, uid: meId(), ts: Date.now() });
       closeSheet(); toast('Danke – Meldung ist im Host-Cockpit eingegangen'); break;
     }
     case 'block': S.blocked = [...new Set([...S.blocked, el.dataset.uid])]; ls.set('cc_blocked', S.blocked); closeSheet(); recompute(); render(true); toast('Blockiert – du siehst diese Person nicht mehr'); break;
@@ -1331,7 +1340,7 @@ async function onClick(e) {
           if (orig) S.localReports = [{ ...orig, ...patch }, ...S.localReports];
         }
         ls.set('cc_local_reports', S.localReports);
-        S.store.update(`reports/${rid}`, patch).catch(() => { /* lokale Spiegelung greift */ });
+        if (!S.localReports.find((r) => r.id === rid)?.demo) S.store.update(`reports/${rid}`, patch).catch(() => { /* lokale Spiegelung greift */ });
       }
       closeSheet(); toast(`✓ ${esc(step)} (mit Begründung)`, 'ok'); render(true); break;
     }

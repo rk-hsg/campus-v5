@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // Campus Commuters · tour.js
-// Führung mit den vier Hosts (?tour=1). Läuft komplett im Arbeitsspeicher:
-// feste Beispielfahrt mit Lea, kein Firebase, nichts wird gespeichert.
+// Rundgang mit den vier Hosts (?tour=1). Läuft komplett im Arbeitsspeicher:
+// feste Beispielfahrt, kein Firebase, nichts wird gespeichert.
 // ---------------------------------------------------------------------------
 import { $, $$, esc, ls } from './util.js';
 
@@ -23,9 +23,9 @@ const TRAIN = {
   ],
 };
 export function seedTour() {
-  ls.set('cc_uid', 'tour-lea');
-  ls.set('cc_localdb_v1', { members: { 'tour-lea': {
-    name: 'Lea S.', program: 'MBI', sem: 2, intent: 'learn', role: 'member', joinedAt: TOUR_NOW - 9 * 864e5,
+  ls.set('cc_uid', 'tour-du');
+  ls.set('cc_localdb_v1', { members: { 'tour-du': {
+    name: 'Du', program: 'MBI', sem: 2, intent: 'learn', role: 'member', joinedAt: TOUR_NOW - 9 * 864e5,
     home: { id: '8503000', n: 'Zürich HB' }, days: [2, 3, 4], times: { hin: '07:07', zur: '16:53' },
     stats: { rides: 2, km: 164, streak: 2, msgs: 0, together: 2, early: 2 }, gam: true,
     board: { k: TOUR_KEY, t: TRAIN, from: { id: '8503000', n: 'Zürich HB' }, wagon: 4, at: TOUR_NOW },
@@ -34,14 +34,14 @@ export function seedTour() {
 
 const STEPS = [
   { host: 'nina', route: 'heute', target: '#aboard', need: 'B3 · Fahrzeit nutzen', title: 'Wer sitzt in deinem Zug?',
-    text: 'Hier siehst du, wer lernen oder reden will. Namen erscheinen erst, wenn du selbst eingecheckt bist.' },
-  { host: 'xenia', route: 'heute', target: '#signals', need: 'B1 · Kontakt mit Signal', title: '«Platz frei» statt erster Satz',
-    text: 'Mara hat neben sich Platz. <b>Tippe auf «Komme dazu»</b>, dann weiss Mara Bescheid.',
+    text: 'Hier siehst du, wer <b class="w-learn">lernen</b> oder <b class="w-talk">reden</b> will. Namen erscheinen erst, wenn du selbst eingecheckt bist.' },
+  { host: 'xenia', route: 'heute', target: '#signals', need: 'B1 · Kontakt mit Signal', title: 'Mit einem Tipp dazusetzen',
+    text: 'Mara meldet «Platz frei». Du musst niemanden ansprechen: <b>Tippe auf «Komme dazu»</b>, und Mara weiss Bescheid.',
     done: () => !!$('#signals .joined'), doneText: 'Genau so. Mara weiss jetzt, dass du kommst, und du kennst den Wagen.' },
   { host: 'riccardo', route: 'heute', target: '.card.chat', need: 'B5 · Vertrauen', title: 'Der Zug-Chat',
-    text: 'Er gilt nur für diesen Zug und schliesst 30 Minuten nach der Ankunft. Mit ⚑ meldest du Nachrichten an uns Hosts und das Kernteam.' },
-  { host: 'armina', route: 'strecke', target: '#stammtisch', need: 'B2 · Anschluss ans Campusleben', title: 'Deine Strecke trifft sich',
-    text: 'Unter «Strecke» findest du die Gruppe und den nächsten Stammtisch. <b>Sag mit einem Tipp zu.</b>',
+    text: 'Er gilt nur für diesen Zug und schliesst 30 Minuten nach der Ankunft. Mit ⚑ meldest du unangemessene Nachrichten an uns Hosts und das Kernteam.' },
+  { host: 'armina', route: 'strecke', target: '#stammtisch', need: 'B2 · Anschluss ans Campusleben', title: 'Komm an den Stammtisch',
+    text: 'Unter «Strecke» findest du deine Gruppe und den nächsten Stammtisch. <b>Sag mit einem Tipp zu.</b>',
     done: () => !!$('#stammtisch .btn:not(.ghost)'), doneText: 'Schön, wir sehen uns an Gleis 3!' },
   { host: 'nina', route: 'profil', target: '#p-absicht', need: 'B4 · Ruhe und Kontrolle', title: 'Heute lieber Ruhe?',
     text: 'Wähle «Nur mitfahren». Dann sieht dich niemand mit Namen, und niemand spricht dich an.' },
@@ -63,19 +63,19 @@ export function runTour() {
       ${crew()}
       <h1 id="tour-h">${end ? 'Jetzt bist du dran' : 'Hoi, wir sind deine Hosts!'}</h1>
       <p>${end ? 'Steig selbst ein: Die Abfahrten kommen live von der SBB, erfundene Mitfahrende tragen das Etikett «Demo».'
-        : 'Fahr mit Lea von Zürich nach St. Gallen. In fünf kurzen Schritten zeigen wir dir, wo du klicken kannst.'}</p>
-      ${end ? '<button class="btn big light" data-tour="join">Selbst einsteigen</button><button class="btn big line" data-tour="cockpit">Host-Cockpit ansehen</button><button class="link" data-tour="again">Führung nochmals starten</button>'
-        : '<button class="btn big light" data-tour="next">Los geht’s</button><button class="link" data-tour="exit">Führung überspringen</button><small>Beispielfahrt im Pilot. Nichts davon wird gespeichert.</small>'}
+        : 'Fahr mit uns von Zürich nach St. Gallen. In fünf kurzen Schritten zeigen wir dir, wie die App funktioniert.'}</p>
+      ${end ? '<button class="btn big light" data-tour="join">Selbst einsteigen</button><button class="btn big line" data-tour="cockpit">Host-Cockpit ansehen</button><button class="link" data-tour="again">Rundgang nochmals starten</button>'
+        : '<button class="btn big light" data-tour="next">Los geht’s</button><button class="link" data-tour="exit">Rundgang überspringen</button><small>Beispielfahrt im Pilot. Nichts davon wird gespeichert.</small>'}
     </div>`;
     root.querySelector('.btn').focus({ preventScroll: true });
   }
   function show(n) {
-    i = n; scrolled = -1;
+    i = n; scrolled = -1; document.body.dataset.step = i;
     if (i < 0 || i >= STEPS.length) { panel(i >= 0); return; }
     const s = STEPS[i]; const h = HOSTS.find((x) => x.id === s.host);
     root.innerHTML = `<div class="tour-hole"></div><section class="tour-card" role="dialog" aria-labelledby="tour-h" aria-live="polite">
       <div class="tour-pic">${pic(s.host)}</div>
-      <button class="tour-x" data-tour="exit" aria-label="Führung beenden">×</button>
+      <button class="tour-x" data-tour="exit" aria-label="Rundgang beenden">×</button>
       <div class="tour-top"><b>${h.name}</b> · Streckenhost</div>
       <h3 id="tour-h">${s.title}</h3><p>${s.text}</p>
       <div class="tour-foot">${need(s.need)}<span class="tour-dots">${STEPS.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</span></div>
@@ -100,7 +100,7 @@ export function runTour() {
     hole.style.cssText = `left:${r.left - 6}px;top:${top}px;width:${r.width + 12}px;height:${Math.max(0, bottom - top)}px`;
     if (s.done?.()) { const p = $('.tour-card p', root); if (p.innerHTML !== s.doneText) { p.innerHTML = s.doneText; $('.tour-card', root).classList.add('ok'); } }
   }
-  // Während der Führung reagieren nur die Führung selbst und das hervorgehobene Element.
+  // Während des Rundgangs reagieren nur der Rundgang selbst und das hervorgehobene Element.
   document.addEventListener('click', (e) => {
     const b = e.target.closest?.('[data-tour]');
     if (b) {
